@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://building/wall_finish.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/interior = Color(0.87451, 0.84314, 0.7451, 1)
+shader_parameter/exterior = Color(0.62, 0.69, 0.73, 1)
+shader_parameter/outside_sign = -1.0

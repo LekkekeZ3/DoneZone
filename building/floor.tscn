@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B1"]
+material = SubResource("M1")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M2"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B2"]
+material = SubResource("M2")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M3"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B3"]
+material = SubResource("M3")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M4"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B4"]
+material = SubResource("M4")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M5"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B5"]
+material = SubResource("M5")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M6"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B6"]
+material = SubResource("M6")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M7"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B7"]
+material = SubResource("M7")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M8"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B8"]
+material = SubResource("M8")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M9"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B9"]
+material = SubResource("M9")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M10"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B10"]
+material = SubResource("M10")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M11"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B11"]
+material = SubResource("M11")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M12"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B12"]
+material = SubResource("M12")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M13"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B13"]
+material = SubResource("M13")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M14"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B14"]
+material = SubResource("M14")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M15"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B15"]
+material = SubResource("M15")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M16"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B16"]
+material = SubResource("M16")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M17"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B17"]
+material = SubResource("M17")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M18"]
+albedo_color = Color(0.71765, 0.50196, 0.33333, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B18"]
+material = SubResource("M18")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M19"]
+albedo_color = Color(0.67451, 0.47451, 0.32157, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B19"]
+material = SubResource("M19")
+size = Vector3(7, 0.055, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="M20"]
+albedo_color = Color(0.73725, 0.54118, 0.37647, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B20"]
+material = SubResource("M20")
+size = Vector3(7, 0.055, 0.3)
+
+[node name="floor" type="StaticBody3D" groups=["building_floor"]]
+
+[node name="Panel1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -2.85)
+mesh = SubResource("B1")
+
+[node name="Panel2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -2.55)
+mesh = SubResource("B2")
+
+[node name="Panel3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -2.25)
+mesh = SubResource("B3")
+
+[node name="Panel4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -1.95)
+mesh = SubResource("B4")
+
+[node name="Panel5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -1.65)
+mesh = SubResource("B5")
+
+[node name="Panel6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -1.35)
+mesh = SubResource("B6")
+
+[node name="Panel7" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -1.05)
+mesh = SubResource("B7")
+
+[node name="Panel8" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -0.75)
+mesh = SubResource("B8")
+
+[node name="Panel9" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -0.45)
+mesh = SubResource("B9")
+
+[node name="Panel10" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, -0.15)
+mesh = SubResource("B10")
+
+[node name="Panel11" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 0.15)
+mesh = SubResource("B11")
+
+[node name="Panel12" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 0.45)
+mesh = SubResource("B12")
+
+[node name="Panel13" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 0.75)
+mesh = SubResource("B13")
+
+[node name="Panel14" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 1.05)
+mesh = SubResource("B14")
+
+[node name="Panel15" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 1.35)
+mesh = SubResource("B15")
+
+[node name="Panel16" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 1.65)
+mesh = SubResource("B16")
+
+[node name="Panel17" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 1.95)
+mesh = SubResource("B17")
+
+[node name="Panel18" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 2.25)
+mesh = SubResource("B18")
+
+[node name="Panel19" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 2.55)
+mesh = SubResource("B19")
+
+[node name="Panel20" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0275, 2.85)
+mesh = SubResource("B20")

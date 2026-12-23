@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://building/plaster.tres" id="finish"]
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+albedo_color = Color(0.37647, 0.25882, 0.19216, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B1"]
+material = SubResource("M1")
+size = Vector3(7.2, 0.24, 0.1)
+
+[sub_resource type="BoxShape3D" id="S1"]
+size = Vector3(7.2, 0.24, 0.1)
+
+[sub_resource type="BoxMesh" id="B2"]
+material = ExtResource("finish")
+size = Vector3(7.2, 2.53, 0.1)
+
+[sub_resource type="BoxShape3D" id="S2"]
+size = Vector3(7.2, 2.53, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="M3"]
+albedo_color = Color(0.57255, 0.38824, 0.26667, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B3"]
+material = SubResource("M3")
+size = Vector3(7.2, 0.03, 0.113)
+
+[sub_resource type="StandardMaterial3D" id="M4"]
+albedo_color = Color(0.38824, 0.26275, 0.19608, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="B4"]
+material = SubResource("M4")
+size = Vector3(7.2, 0.23, 0.1)
+
+[sub_resource type="BoxShape3D" id="S4"]
+size = Vector3(7.2, 0.23, 0.1)
+
+[node name="back" type="StaticBody3D" groups=["building_wall"]]
+
+[node name="Panel1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("B1")
+
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.12, 0)
+shape = SubResource("S1")
+
+[node name="Panel2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.505, 0)
+mesh = SubResource("B2")
+
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.505, 0)
+shape = SubResource("S2")
+
+[node name="Panel3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.195, 0)
+mesh = SubResource("B3")
+
+[node name="Panel4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.885, 0)
+mesh = SubResource("B4")
+
+[node name="Solid4" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.885, 0)
+shape = SubResource("S4")

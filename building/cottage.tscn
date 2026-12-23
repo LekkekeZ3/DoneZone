@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://building/section_120.tscn" id="section_120"]
+
+[ext_resource type="PackedScene" path="res://building/section_116.tscn" id="section_116"]
+
+[ext_resource type="PackedScene" path="res://building/jamb.tscn" id="jamb"]
+
+[ext_resource type="PackedScene" path="res://building/corner.tscn" id="corner"]
+
+[ext_resource type="PackedScene" path="res://building/section_105.tscn" id="section_105"]
+
+[ext_resource type="PackedScene" path="res://building/section_125.tscn" id="section_125"]
+
+[ext_resource type="PackedScene" path="res://building/short_partition.tscn" id="short_partition"]
+
+[ext_resource type="PackedScene" path="res://building/window.tscn" id="window"]
+
+[ext_resource type="PackedScene" path="res://building/wide_window.tscn" id="wide_window"]
+
+[ext_resource type="PackedScene" path="res://building/doorway.tscn" id="doorway"]
+
+[ext_resource type="PackedScene" path="res://building/floor.tscn" id="floor"]
+
+[ext_resource type="PackedScene" path="res://building/roof.tscn" id="roof"]
+
+[ext_resource type="Script" path="res://building/cottage.gd" id="controller"]
+
+[node name="Cottage" type="Node3D" groups=["building"]]
+script = ExtResource("controller")
+
+[node name="back_14_1" parent="." instance=ExtResource("section_120")]
+position = Vector3(-3, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="back_14_2" parent="." instance=ExtResource("section_120")]
+position = Vector3(-1.8, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="back_14_3" parent="." instance=ExtResource("section_120")]
+position = Vector3(-0.6, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="back_14_4" parent="." instance=ExtResource("section_120")]
+position = Vector3(0.6, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="back_14_5" parent="." instance=ExtResource("section_120")]
+position = Vector3(1.8, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="back_14_6" parent="." instance=ExtResource("section_120")]
+position = Vector3(3, 0, -2.95)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="side_15_1" parent="." instance=ExtResource("section_116")]
+position = Vector3(-3.55, 0, -2.32)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="side_15_2" parent="." instance=ExtResource("section_116")]
+position = Vector3(-3.55, 0, -1.16)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="side_15_3" parent="." instance=ExtResource("section_116")]
+position = Vector3(-3.55, 0, 0)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="side_15_4" parent="." instance=ExtResource("section_116")]
+position = Vector3(-3.55, 0, 1.16)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="side_15_5" parent="." instance=ExtResource("section_116")]
+position = Vector3(-3.55, 0, 2.32)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="wing_16_1" parent="." instance=ExtResource("section_105")]
+position = Vector3(3.55, 0, -2.375)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="wing_16_2" parent="." instance=ExtResource("section_105")]
+position = Vector3(3.55, 0, -1.325)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="wing_17_1" parent="." instance=ExtResource("section_105")]
+position = Vector3(3.55, 0, 1.325)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="wing_17_2" parent="." instance=ExtResource("section_105")]
+position = Vector3(3.55, 0, 2.375)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="wide_window_18" parent="." instance=ExtResource("wide_window")]
+position = Vector3(3.55, 0, 0)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="jamb_19" parent="." instance=ExtResource("jamb")]
+position = Vector3(-1.1, 0, 2.95)
+
+[node name="corner_20" parent="." instance=ExtResource("corner")]
+position = Vector3(-3.25, 0, 2.95)
+
+[node name="window_21" parent="." instance=ExtResource("window")]
+position = Vector3(-2.2, 0, 2.95)
+
+[node name="jamb_22" parent="." instance=ExtResource("jamb")]
+position = Vector3(1.1, 0, 2.95)
+
+[node name="corner_23" parent="." instance=ExtResource("corner")]
+position = Vector3(3.25, 0, 2.95)
+
+[node name="window_24" parent="." instance=ExtResource("window")]
+position = Vector3(2.2, 0, 2.95)
+
+[node name="doorway_25" parent="." instance=ExtResource("doorway")]
+position = Vector3(0, 0, 2.95)
+
+[node name="partition_26_1" parent="." instance=ExtResource("section_125")]
+position = Vector3(-0.5, 0, -2.275)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="partition_26_2" parent="." instance=ExtResource("section_125")]
+position = Vector3(-0.5, 0, -1.025)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="short_partition_27" parent="." instance=ExtResource("short_partition")]
+position = Vector3(-0.5, 0, 2.25)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="floor_28" parent="." instance=ExtResource("floor")]
+position = Vector3(0, 0, 0)
+
+[node name="roof_29" parent="." instance=ExtResource("roof")]
+position = Vector3(0, 0, 0)

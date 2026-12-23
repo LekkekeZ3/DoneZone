@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://building/warehouse.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://building/warehouse_end.tscn" id="end"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.196, 0.267, 0.318, 1)
+
+[sub_resource type="BoxMesh" id="Post"]
+size = Vector3(0.24, 3.5, 0.24)
+material = SubResource("Steel")
+
+[sub_resource type="BoxShape3D" id="PostShape"]
+size = Vector3(0.24, 3.5, 0.24)
+
+[node name="WarehouseWalls" type="Node3D"]
+
+[node name="North0" parent="." instance=ExtResource("panel")]
+position = Vector3(0.5, 0, 0.075)
+
+[node name="Post" type="MeshInstance3D" parent="North0"]
+position = Vector3(-0.2, 1.75, 0.19)
+mesh = SubResource("Post")
+
+[node name="PostBody" type="CollisionShape3D" parent="North0"]
+position = Vector3(-0.2, 1.75, 0.19)
+shape = SubResource("PostShape")
+
+[node name="North1" parent="." instance=ExtResource("panel")]
+position = Vector3(1.5, 0, 0.075)
+
+[node name="North2" parent="." instance=ExtResource("panel")]
+position = Vector3(2.5, 0, 0.075)
+
+[node name="North3" parent="." instance=ExtResource("panel")]
+position = Vector3(3.5, 0, 0.075)
+
+[node name="North4" parent="." instance=ExtResource("panel")]
+position = Vector3(4.5, 0, 0.075)
+
+[node name="North5" parent="." instance=ExtResource("panel")]
+position = Vector3(5.5, 0, 0.075)
+
+[node name="Post" type="MeshInstance3D" parent="North5"]
+position = Vector3(-0.5, 1.75, 0.19)
+mesh = SubResource("Post")
+
+[node name="PostBody" type="CollisionShape3D" parent="North5"]
+position = Vector3(-0.5, 1.75, 0.19)
+shape = SubResource("PostShape")
+
+[node name="North6" parent="." instance=ExtResource("panel")]
+position = Vector3(6.5, 0, 0.075)
+
+[node name="North7" parent="." instance=ExtResource("panel")]
+position = Vector3(7.5, 0, 0.075)
+
+[node name="North8" parent="." instance=ExtResource("panel")]
+position = Vector3(8.5, 0, 0.075)
+
+[node name="North9" parent="." instance=ExtResource("panel")]
+position = Vector3(9.5, 0, 0.075)
+
+[node name="Post" type="MeshInstance3D" parent="North9"]
+position = Vector3(0.3, 1.75, 0.19)
+mesh = SubResource("Post")
+
+[node name="PostBody" type="CollisionShape3D" parent="North9"]
+position = Vector3(0.3, 1.75, 0.19)
+shape = SubResource("PostShape")
+
+[node name="West0" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 0.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West1" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 1.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West2" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 2.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West3" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 3.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West4" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 4.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West5" parent="." instance=ExtResource("panel")]
+position = Vector3(0.075, 0, 5.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="West6" parent="." instance=ExtResource("end")]
+position = Vector3(0.075, 0, 6.55)
+rotation = Vector3(0, 1.57079633, 0)
