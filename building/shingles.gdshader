@@ -7,7 +7,7 @@ void vertex() {
 	tile = VERTEX.xz * vec2(2.8,5.0);
 }
 void fragment() {
-	ALPHA = cover_alpha((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,INV_VIEW_MATRIX[2].xyz);
+	ALPHA = section_alpha * interior_alpha * level_alpha;
 	if (ALPHA < .005) discard;
 	vec2 cell = vec2(tile.x+floor(tile.y)*.5,tile.y);
 	float shade = fract(sin(dot(floor(cell),vec2(11.5,53.1)))*453.83);

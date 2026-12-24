@@ -17,9 +17,12 @@ var launch_time := 1.0
 var limp_amount := 0.0
 var run_input := 0.0
 const Knockdown = preload("res://knockdown.gd")
+const Inventory = preload("res://inventory.gd")
+const ItemModels = preload("res://item_models.gd")
 @export var safe_height := 1.0
 @export var prone_height := 1.4
 @onready var body_health = $HUD/BodyHealth
+var gunplay := preload("res://gunplay.gd").new()
 var health: int:
 	get:
 		return body_health.total()
@@ -59,18 +62,23 @@ var bank := 0.0
 var visual_y := 0.0
 
 func _ready() -> void:
+	$HUD.add_child(gunplay)
+	body_health.health_changed.connect(update_health_status)
 	floor_max_angle = deg_to_rad(48.0)
 	floor_constant_speed = true
 	visual_y = global_position.y
 
-func apply_fall_damage(height: float) -> void:
-	var damage := mini(health,ceili(20.0*pow(maxf(0.0,height-safe_height),1.5)))
-	body_health.fall_damage(damage,height >= prone_height)
+func update_health_status() -> void:
 	status.visible = health < 100
 	status.text = "Травма   •   ОЗ %d / 100     [Tab]" % health
 	if health == 0:
-		status.text += "     •     Вы погибли    [R] Начать заново"
+		status.text += "     •     Вы погибли    [R] В убежище"
+
+func apply_fall_damage(height: float) -> void:
+	var damage := mini(health,ceili(20.0*pow(maxf(0.0,height-safe_height),1.5)))
+	body_health.fall_damage(damage,height >= prone_height)
 	if height >= prone_height or health == 0:
+		if body_health.inv.active_slot != "": body_health.inv.select_weapon("")
 		down_time = 0.0
 		velocity = Vector3.ZERO
 		stop_duration = 0.0
@@ -107,8 +115,16 @@ func update_knockdown(delta: float) -> void:
 		stop_load = 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	if health == 0 and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		get_tree().reload_current_scene()
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if health == 0 and event.physical_keycode == KEY_R:
+		get_tree().change_scene_to_file("res://shelter.tscn")
+	if health == 0 or down_time >= 0 or body_health.visible: return
+	var key:Key = event.physical_keycode if event.physical_keycode else event.keycode
+	match key:
+		KEY_1, KEY_KP_1: body_health.inv.select_weapon(Inventory.PRIMARY)
+		KEY_2, KEY_KP_2: body_health.inv.select_weapon(Inventory.SIDEARM)
+		_: return
+	get_viewport().set_input_as_handled()
 
 func ground_y(point: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP*.43,point - Vector3.UP*.75,1,[get_rid()])
@@ -131,10 +147,10 @@ func _physics_process(delta: float) -> void:
 	var x := int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
 	var z := int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	var right := camera.basis.x
-	walk((right * x + right.cross(Vector3.UP) * z).normalized(), delta)
+	walk(Vector3.ZERO if body_health.visible else (right * x + right.cross(Vector3.UP) * z).normalized(), delta)
 
 func cursor_direction(cursor: Vector2) -> Vector3:
-	var pivot := model.global_position + Vector3.UP * 0.9
+	var pivot := model.global_position + Vector3.UP * (1.23 if body_health.inv.active_slot else .9)
 	if cursor.distance_squared_to(camera.unproject_position(pivot)) < 16.0:
 		return Vector3.ZERO
 	var origin := camera.project_ray_origin(cursor)
@@ -143,7 +159,7 @@ func cursor_direction(cursor: Vector2) -> Vector3:
 	return (target - pivot).normalized()
 
 func walk(direction: Vector3, delta: float) -> void:
-	var aiming := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var aiming:bool = not body_health.visible and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	var facing := cursor_direction(get_viewport().get_mouse_position()) if aiming else direction
 	move_character(direction,facing,Input.is_physical_key_pressed(KEY_SHIFT),aiming,delta)
 
@@ -584,6 +600,9 @@ func animate_body(motion: Vector3, running: bool, aiming: bool, delta: float) ->
 				clearance = maxf(clearance,top-point.y)
 			else:
 				clearance = maxf(clearance,-sole.y)
+		if body_health.inv.active_slot != "":
+			weapon_arm(side,suffix,body_health.inv.active_slot == Inventory.PRIMARY)
+			continue
 		var pump := side*cos(beat-.15)*stride*travel.z
 		var arm := pump*(.39+.25*sprint)-.08-.12*sprint+.12*stop_load
 		arm = lerpf(arm,-.18+.1*pump,hurt*grounded)
@@ -602,6 +621,47 @@ func animate_body(motion: Vector3, running: bool, aiming: bool, delta: float) ->
 	var desired := clearance*(1.0-airborne)
 	root_offset = maxf(desired,lerpf(root_offset,desired,1.0-exp(-delta*(12.0+10.0*retreat))))
 	model.position.y += root_offset
+
+# Solve both arms in chest space so the support hand follows the same weapon.
+func weapon_arm(side:int,suffix:String,long_gun:bool) -> void:
+	var chest := model.get_bone_global_pose(model.find_bone("Chest")).basis
+	var resting := Basis.from_euler(Vector3(-.27-.22*sprint,-.67 if long_gun else -.22,0))
+	var aim := resting.slerp(chest.inverse(),arm_guard)
+	aim *= Basis(Vector3.RIGHT,gunplay.kick*.14-gunplay.reload_pose*.66)
+	var grip := Vector3(-.135,-.012,-.355).lerp(Vector3(-.105,.15,-.405),arm_guard)
+	if not long_gun:
+		grip = Vector3(-.06,-.035,-.38).lerp(Vector3(-.012,.188,-.526),arm_guard)
+	grip += Vector3(0,.035,.055)*gunplay.kick + Vector3(0,-.135,.06)*gunplay.reload_pose
+	var hand := aim*Basis(Vector3.RIGHT,ItemModels.GRIP_ANGLE)
+	if side==1:
+		grip += aim*(Vector3(.016,.04,-.266) if long_gun else Vector3(.044,-.018,.012))
+		if gunplay.reload_left>0:
+			var phase_reload:float = 1.0-gunplay.reload_left/gunplay.weapon.data.reload_time
+			var socket := grip+aim*Vector3(0,-.097,.14 if long_gun else 0.0)
+			var pouch := Vector3(.19,-.26,-.18)
+			grip = grip.lerp(socket.lerp(pouch,smoothstep(.1,.98,gunplay.reload_pose)),smoothstep(0,.15,minf(phase_reload,1-phase_reload)))
+		hand = aim*Basis(Vector3.RIGHT,1.55)*Basis(Vector3.DOWN,1.35)
+	var wrist := grip-hand*ItemModels.PALM
+	var upper := model.find_bone("UpperArm"+suffix)
+	var lower := model.find_bone("LowerArm"+suffix)
+	var palm := model.find_bone("Hand"+suffix)
+	var reach := wrist-model.get_bone_rest(upper).origin
+	var a := model.get_bone_rest(lower).origin.length()
+	var b := model.get_bone_rest(palm).origin.length()
+	var d := clampf(reach.length(),absf(a-b)+.001,a+b-.001)
+	var axis := reach.normalized()
+	var bend := Vector3(side*.68,-1,.18).slide(axis).normalized()
+	var along := (a*a-b*b+d*d)/(2*d)
+	var elbow := axis*along+bend*sqrt(maxf(0,a*a-along*along))
+	var shoulder := Quaternion(Vector3.DOWN,elbow.normalized())
+	var forearm := Quaternion(Vector3.DOWN,(axis*d-elbow).normalized())
+	blend_arm(upper,shoulder)
+	blend_arm(lower,shoulder.inverse()*forearm)
+	blend_arm(palm,forearm.inverse()*hand.get_rotation_quaternion())
+
+func blend_arm(index:int,target:Quaternion) -> void:
+	var current := model.get_bone_pose_rotation(index)
+	model.set_bone_pose_rotation(index,current.slerp(target,upper_blend))
 
 func pose(label: String, angles: Vector3) -> void:
 	var index := model.find_bone(label)

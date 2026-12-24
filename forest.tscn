@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://location.tscn" id="base"]
+[ext_resource type="Script" path="res://forest.gd" id="1"]
+
+[node name="Forest" instance=ExtResource("base")]
+script = ExtResource("1")
+
+[node name="Camera3D" parent="." index="1"]
+memory_path = "user://forest_explored_v1.png"
+
+[node name="Player" parent="." index="2"]
+position = Vector3(0, 0.13, 12)

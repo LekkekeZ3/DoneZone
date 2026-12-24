@@ -13,6 +13,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 		focus -= ground_offset(event.relative) * size / get_viewport().get_visible_rect().size.y
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_R:
+		if player.body_health.inv.active_slot or player.health == 0: return
 		focus = Vector3.ZERO
 		target_size = 19.0
 
@@ -68,6 +69,11 @@ func register_module(module: StaticBody3D) -> void:
 				wall_boxes.append(box)
 				blockers.append(box)
 
+var partition_bounds: Dictionary = {}
+
+func is_partition(module: StaticBody3D) -> bool:
+	return module.get_parent().is_in_group("building") and module.position.dot(module.basis.z) <= 2.85
+
 func finish_wall_joints() -> void:
 	var joints := {}
 	for module in modules:
@@ -79,10 +85,28 @@ func finish_wall_joints() -> void:
 				module.set_meta("left" if side<0 else "right",other[0])
 				other[0].set_meta("left" if other[1]<0 else "right",module)
 			joints[key] = [module,side]
+	# Adjacent pieces of one partition fade together, stopping at door gaps.
+	for module in modules:
+		if not is_partition(module):
+			continue
+		var bounds := AABB()
+		for side in ["left","right"]:
+			var piece := module
+			while piece:
+				var width: float = piece.get_child(0).mesh.size.x
+				var box := piece.global_transform * AABB(Vector3(-width*.5,.24,-.05),Vector3(width,2.76,.1))
+				bounds = bounds.merge(box) if bounds.has_volume() else box
+				piece = piece.get_meta(side,null) if piece.has_meta(side) else null
+				if piece and (not is_partition(piece) or not piece.global_basis.z.is_equal_approx(module.global_basis.z)):
+					break
+		partition_bounds[module] = bounds
 	# Transparent boxes otherwise show both end caps at every shared edge.
 	for module in modules:
 		for panel in module.get_children():
 			if not panel is MeshInstance3D or not panel.mesh is BoxMesh:
+				continue
+			# Keep the solid plinth and its end caps at door openings.
+			if module.get_parent().is_in_group("building") and panel.position.y < .15:
 				continue
 			var mesh: BoxMesh = panel.mesh
 			if mesh.size.x < .5 or mesh.size.y < .15:
@@ -97,6 +121,9 @@ func finish_wall_joints() -> void:
 				finish.set_shader_parameter("exterior",mesh.material.albedo_color)
 				finish.set_shader_parameter("outside_sign",-1.0)
 			panel.set_meta("finish",finish)
+			# House walls can disappear independently, exposing any adjoining end.
+			if module.get_parent().is_in_group("building"):
+				continue
 			var hidden := []
 			for side in [-1,1]:
 				var probe := Vector3(side*(mesh.size.x*.5+.003),0,0)
@@ -141,7 +168,24 @@ func update_modules(center: Vector3, delta: float) -> void:
 		var reveal := maxf(1.0-smoothstep(1.65,3.35,projected),in_front)
 		var looking_in := false
 		var target := amount*reveal*smoothstep(-.12,.28,across)
-		if indoors:
+		var partition := partition_bounds.has(module)
+		if indoors and not parent.inside and not parent.peeking:
+			# Let existing fades settle without opening other bays on a turn.
+			target = 0.0
+		elif partition and parent.inside:
+			# Cast from the body toward the camera. A wall behind the player
+			# stays upright even at contact distance or when facing it.
+			var bounds: AABB = partition_bounds[module]
+			var padding := Vector3(.39,.9,.39)
+			var expanded := AABB(bounds.position-padding,bounds.size+padding*2.0)
+			var ahead := (bounds.get_center()-center).dot(normal)*global_basis.z.dot(normal)>0.0
+			var covered := ahead and expanded.intersects_segment(center,center+global_basis.z*12.0) != null
+			var hold := .1 if covered else maxf(0.0,float(module.get_meta("hold",0.0))-delta)
+			module.set_meta("hold",hold)
+			target = float(hold>0.0)
+		elif indoors and parent.inside:
+			target = amount if module.global_basis.z.dot(global_basis.z)>0.0 else 0.0
+		elif indoors:
 			# Only lower walls between the camera and a visible subject.
 			var body := 1.0-smoothstep(.72,1.55,projected)
 			body *= smoothstep(-.12,.28,across)*(1.0-smoothstep(3.2,4.7,across))
@@ -149,14 +193,15 @@ func update_modules(center: Vector3, delta: float) -> void:
 			if active_window and parent==active_window.get_parent():
 				room_view = ray_cover(module,normal)
 				looking_in = room_view > .01
-			elif parent.peeking:
+			else:
 				room_view = 1.0-smoothstep(.9,2.1,projected)
 				looking_in = true
-			else:
-				room_view = .64*reveal*smoothstep(.05,.45,across)
 			target = amount*maxf(body,room_view)
 		var previous := float(module.get_meta("progress",0.0))
-		var progress := move_toward(previous,target,delta*(2.5 if target>previous else 1.95))
+		var speed := 2.5 if target>previous else 1.95
+		if partition:
+			speed = 4.5 if target>previous else 2.8
+		var progress := move_toward(previous,target,delta*speed)
 		module.set_meta("progress",progress)
 		module.set_meta("peek",looking_in)
 	for module in modules:
@@ -165,16 +210,27 @@ func update_modules(center: Vector3, delta: float) -> void:
 		var looking_in: bool = module.get_meta("peek")
 		var progress: float = module.get_meta("progress")
 		var blend := smoothstep(0,1,progress)
+		var doorway := indoors and module.scene_file_path.ends_with("doorway.tscn")
+		if doorway and parent.door:
+			var outside: float = parent.sections[module].progress
+			parent.door.wall_fade = maxf(blend,smoothstep(0,1,outside))
 		var edges := Vector2(blend,blend)
-		for i in 2:
+		# A residential wall and all its trim share a single opacity.
+		for i in (0 if indoors else 2):
 			var neighbor: Node = module.get_meta("left" if i==0 else "right",module)
 			edges[i] = .5*(blend+smoothstep(0,1,neighbor.get_meta("progress")))
-		var upper_alpha: float = parent.get_parent().floor_alpha if indoors and parent.upstairs else 1.0
-		if edges == Vector2.ZERO and module.get_meta("last_fade",-1.0) == blend and module.get_meta("edges",Vector2.ZERO)==edges and upper_alpha == 1.0 and module.get_meta("looking_in",false)==looking_in:
+		if edges == Vector2.ZERO and module.get_meta("last_fade",-1.0) == blend and module.get_meta("edges",Vector2.ZERO)==edges and module.get_meta("looking_in",false)==looking_in:
 			continue
 		module.set_meta("edges",edges)
 		module.set_meta("looking_in",looking_in)
 		module.set_meta("last_fade",blend)
+		var frame_opacity := 0.0
+		if indoors and parent.inside and (doorway or module.scene_file_path.ends_with("window.tscn")):
+			# Soften the frame where it overlaps the player's silhouette.
+			var frame_center := module.global_position + Vector3.UP*(1.175 if doorway else 1.58)
+			var offset := global_basis.inverse()*(frame_center-center)
+			var clearance := maxf(absf(offset.x)-.75,absf(offset.y)-1.15)
+			frame_opacity = lerpf(.32 if doorway else .22,.68 if doorway else .56,smoothstep(0,.55,clearance))
 		for part in module.get_children():
 			if part is MeshInstance3D:
 				var opacity := .095
@@ -184,7 +240,13 @@ func update_modules(center: Vector3, delta: float) -> void:
 					opacity = .35 if looking_in else .68
 				if part.has_meta("shutter"):
 					opacity = .10
-				var fade := blend*(1.0-opacity)
+				if indoors:
+					opacity = .10 if looking_in else 0.0
+					if part.has_meta("opening_frame"):
+						opacity = maxf(opacity,frame_opacity)
+						part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if blend > .5 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+					part.set_instance_shader_parameter("interior_alpha",1.0-blend*(1.0-opacity))
+				var fade := 0.0 if indoors else blend*(1.0-opacity)
 				if part.has_meta("finish"):
 					var finish: ShaderMaterial = part.get_meta("finish")
 					if edges != Vector2.ZERO:
@@ -194,10 +256,10 @@ func update_modules(center: Vector3, delta: float) -> void:
 						for key in ["eye","feet","facing","peripheral","range_limit","aperture","outward","room","other_window","other_normal"]:
 							finish.set_shader_parameter(key,sight.get_shader_parameter(key))
 					part.material_override = finish if edges != Vector2.ZERO else null
-					part.set_instance_shader_parameter("edge_alpha",Vector2.ONE-edges*(1.0-opacity))
+					part.set_instance_shader_parameter("edge_alpha",Vector2.ONE if indoors else Vector2.ONE-edges*(1.0-opacity))
 					fade = 0.0
-				part.set_meta("trim",fade)
-				part.transparency = 1.0-upper_alpha*(1.0-fade)
+				if not indoors:
+					part.transparency = fade
 
 
 func register_obstacle(parts: Array, blocks_sight: bool, wall := false, key := "") -> void:
@@ -311,13 +373,13 @@ func update_obstacles(delta: float) -> void:
 
 
 
-@export_range(90,210,1) var view_angle := 155.0
+@export_range(90,360,1) var view_angle := 155.0
 @export_range(8,50,1) var sight_distance := 23.0
 var sight := ShaderMaterial.new()
 var blockers: Array[AABB] = []
 var memory := SubViewport.new()
 var stamp := ShaderMaterial.new()
-var memory_path := "user://range_explored_v1.png"
+@export var memory_path := "user://range_explored_v1.png"
 var display_direction := Vector2.ZERO
 var save_elapsed := 0.0
 var memory_ready := false
@@ -372,6 +434,18 @@ func _ready() -> void:
 	screen.material_override = sight
 	add_child(screen)
 
+# Trace along the street below the window sills. A solid wall ends the
+# outdoor view even if the camera can see over its roof.
+func outdoor_view(feet: Vector3) -> Vector2:
+	var start := feet + Vector3.UP*.55
+	var direction := Vector3(display_direction.x,0,display_direction.y)
+	var reach := minf(13.0,sight_distance)
+	for bounds in wall_boxes:
+		var hit = bounds.intersects_segment(start,start+direction*reach)
+		if hit != null:
+			reach = minf(reach,start.distance_to(hit))
+	return display_direction*reach
+
 func update_sight(delta: float) -> void:
 	save_elapsed += delta
 	if save_elapsed >= 15.0:
@@ -394,8 +468,7 @@ func update_sight(delta: float) -> void:
 	var feet := Vector3(player.global_position.x,player.visual_y,player.global_position.z)
 	active_window = null
 	for house in houses:
-		house.aperture = null
-		if not active_window and house.sees_window(feet,actual):
+		if house.sees_window(feet,actual) and not active_window:
 			active_window = house.aperture
 	gather_room_view(eye,direction)
 	var occupied: Node3D
@@ -408,10 +481,11 @@ func update_sight(delta: float) -> void:
 			break
 	if not occupied and active_window:
 		occupied = active_window.get_parent_node_3d()
+	var view := Vector2.ZERO if occupied else outdoor_view(feet)
 	for house in houses:
-		house.update_cover(feet,global_basis.z,display_direction,delta)
+		house.update_cover(feet,global_basis.z,delta)
 		if not house.upstairs:
-			house.local_cover(feet,occupied,delta)
+			house.local_cover(feet,occupied,global_basis.z,view,delta)
 	var opening := Vector4.ZERO
 	var other := Vector4.ZERO
 	if active_window:

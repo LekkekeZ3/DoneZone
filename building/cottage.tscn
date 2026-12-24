@@ -123,7 +123,7 @@ position = Vector3(-0.5, 0, -1.025)
 rotation = Vector3(0, 1.57079633, 0)
 
 [node name="short_partition_27" parent="." instance=ExtResource("short_partition")]
-position = Vector3(-0.5, 0, 2.25)
+position = Vector3(-0.75, 0, 2.25)
 rotation = Vector3(0, 1.57079633, 0)
 
 [node name="floor_28" parent="." instance=ExtResource("floor")]

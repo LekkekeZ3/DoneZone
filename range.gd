@@ -1,71 +1,7 @@
-extends Node3D
+extends "res://location.gd"
 
-var materials := {}
-var obstacle := ""
-var obstacles := {}
-
-func paint(mesh: PrimitiveMesh, tint: String) -> void:
-	if not materials.has(tint):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(tint)
-		mat.roughness = 0.9
-		materials[tint] = mat
-	mesh.material = materials[tint]
-
-func place(mesh: PrimitiveMesh, point: Vector3, tint: String) -> void:
-	paint(mesh, tint)
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.position = point
-	add_child(part)
-	if not obstacle.is_empty():
-		if not obstacles.has(obstacle):
-			obstacles[obstacle] = []
-		obstacles[obstacle].append(part)
-
-# The position is the center of the bottom face.
-func block(x: float, y: float, z: float, w: float, h: float, d: float, tint: String, solid := true) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(w, h, d)
-	var center := Vector3(x, y + h / 2, z)
-	place(mesh, center, tint)
-	if solid:
-		add_box(center, mesh.size)
-
-func add_box(center: Vector3, dimensions: Vector3) -> void:
-	var body := StaticBody3D.new()
-	var collider := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = dimensions
-	collider.shape = box
-	body.add_child(collider)
-	body.position = center
-	add_child(body)
-
-func pine(x: float, z: float, s: float) -> void:
-	obstacle = "pine_%s" % get_child_count()
-	block(x, 0, z, 0.35, 1.6 * s, 0.35, "614937")
-	for i in 3:
-		var crown := CylinderMesh.new()
-		crown.radial_segments = 8
-		crown.bottom_radius = (1.55 - i * 0.29) * s
-		crown.top_radius = 0
-		crown.height = 2.8 * s
-		place(crown, Vector3(x, (2.1 + i * 0.88) * s, z), ["244b41", "326151", "457963"][i])
-
-func crate(x: float, y: float, z: float) -> void:
-	obstacle = "crate_%s" % get_child_count()
-	block(x, y, z, 1.4, 1.3, 1.4, "c78d50")
-	for offset in [-0.48, 0.48]:
-		block(x + offset, y, z, 0.1, 1.32, 1.44, "674c37", false)
-		block(x, y + 0.65 + offset, z, 1.42, 0.11, 1.42, "976139", false)
-
-func _ready() -> void:
-	var env := Environment.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("cedfff")
-	env.ambient_light_energy = 0.54
-	get_viewport().world_3d.environment = env
+func build_map() -> void:
+	exit_point = Vector3(18, .06, 5)
 	block(0, -0.3, 0, 180, 0.3, 180, "819459")
 	block(0, 0, 5, 180, 0.05, 6, "454e55")
 	for x in range(-72, 73, 4):
@@ -82,6 +18,7 @@ func _ready() -> void:
 			block(x, 0, z, 1.97, 0.12, 1.97, "aaa99d", false)
 	for x in [-7, -5.4, -3.8]:
 		crate(x, 0.12, -7.5)
+	crate(.1, .12, .5)
 	crate(-7, 1.44, -7.5)
 	crate(-7, 0.12, -5.9)
 	obstacle = ""
@@ -112,9 +49,6 @@ func _ready() -> void:
 	block(0, 0.48, 9, 20, 0.24, 0.12, "bfc6c3")
 	build_two_storeys()
 	register_buildings()
-	for key in obstacles:
-		var solid_view := str(key).ends_with("_wall") or str(key).begins_with("container_") or str(key).begins_with("crate_")
-		$Camera3D.register_obstacle(obstacles[key],solid_view,str(key).ends_with("_wall"),str(key))
 
 func build_two_storeys() -> void:
 	var template := preload("res://building/cottage.tscn")
@@ -164,35 +98,6 @@ func build_two_storeys() -> void:
 		ground.deck.append(get_child(-1))
 	$Camera3D.blockers.append(AABB(Vector3(21,2.90,-3.2),Vector3(7,.10,4.1)))
 
-func register_buildings() -> void:
-	for house in get_tree().get_nodes_in_group("building"):
-		if is_ancestor_of(house):
-			$Camera3D.houses.append(house)
-			if house.upstairs:
-				continue
-			house.door = preload("res://building/door.gd").new()
-			house.add_child(house.door)
-			house.door.install($Camera3D)
-			obstacle = ""
-			for i in 5:
-				var tile: Vector3 = house.to_global(Vector3(0,0,3.36+i*.72))
-				block(tile.x,0,tile.z,1.6,.035,.68,"b6ad98",false)
-				get_child(-1).rotation.y = house.rotation.y
-			for x in ([-2.5,2.4] if not house.upper else [-2.4]):
-				var point: Vector3 = house.to_global(Vector3(x,.055,-2))
-				if house.upper:
-					point.z = -1
-				crate(point.x,point.y,point.z)
-	for module in get_tree().get_nodes_in_group("building_wall"):
-		if is_ancestor_of(module):
-			$Camera3D.register_module(module)
-	$Camera3D.finish_wall_joints()
-	for house in $Camera3D.houses:
-		if not house.upstairs:
-			house.prepare_cover()
-	obstacle = ""
-
-
 func add_stairs(base: Vector3, yaw: float, rise: float, depth: float, count: int, color: String) -> void:
 	var flight := preload("res://staircase.tscn").instantiate()
 	flight.position = base
@@ -203,11 +108,3 @@ func add_stairs(base: Vector3, yaw: float, rise: float, depth: float, count: int
 	flight.tint = Color(color)
 	add_child(flight)
 	obstacles[flight.name] = flight.find_children("*","MeshInstance3D",false,false)
-
-
-
-
-
-
-
-

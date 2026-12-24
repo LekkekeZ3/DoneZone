@@ -8,6 +8,8 @@ var wall_index: int
 var visual := Node3D.new()
 var size := Vector3(1.31,2.31,.045)
 var fade := 0.0
+var marker: MeshInstance3D
+var wall_fade := 0.0
 
 func _process(delta: float) -> void:
 	# Test the moving leaf in its own coordinates, including during the swing.
@@ -20,18 +22,15 @@ func _process(delta: float) -> void:
 		if leaf.intersects_segment(origin,origin+ray) != null:
 			covered = true
 			break
-	var house := get_parent()
-	var center := visual.to_global(Vector3(-.655,1.1,0))
-	var offset: Vector3 = center-camera.player.global_position
-	var foreground := offset.dot(camera.global_basis.z) > .4 and absf(offset.dot(camera.global_basis.x)) < 2.25
-	var target := 1.0 if covered or (house.cutaway > .5 and foreground and offset.length()<5.0) else 0.0
-	if fade == target:
-		return
+	var target := float(covered)
 	fade = move_toward(fade,target,delta*(6.0 if target>fade else 3.8))
-	for panel in visual.get_children():
-		panel.transparency = smoothstep(0,1,fade)*(.84 if panel==visual.get_child(0) else .97)
+	var amount := maxf(wall_fade,smoothstep(0,1,fade))
+	for part in visual.get_children():
+		var opacity := amount if part == marker else 1.0-amount
+		part.visible = opacity > .001
+		part.transparency = 1.0-opacity
 
-func panel(pos: Vector3, dimensions: Vector3, color: String) -> void:
+func panel(pos: Vector3, dimensions: Vector3, color: String) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	var material := StandardMaterial3D.new()
@@ -41,6 +40,7 @@ func panel(pos: Vector3, dimensions: Vector3, color: String) -> void:
 	part.mesh = mesh
 	part.position = pos
 	visual.add_child(part)
+	return part
 
 func install(cam: Camera3D) -> void:
 	camera = cam
@@ -52,6 +52,10 @@ func install(cam: Camera3D) -> void:
 		panel(Vector3(-.655,y,0),Vector3(.92,.77,.064),"845132")
 	panel(Vector3(-1.19,1.1,0),Vector3(.07,.2,.09),"38291f")
 	panel(Vector3(-1.12,1.13,0),Vector3(.19,.035,.14),"eabb65")
+	# Share the hinge so the floor line follows the actual door swing.
+	marker = panel(Vector3(-size.x*.5,.085,0),Vector3(size.x,.055,.13),"e6a352")
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.visible = false
 	var collision := CollisionShape3D.new()
 	collision.shape = BoxShape3D.new()
 	collision.shape.size = size
@@ -63,6 +67,9 @@ func install(cam: Camera3D) -> void:
 	cam.wall_boxes.append(bounds())
 
 func bounds() -> AABB:
+	# Include the jambs in the closed sight blocker to seal the two narrow gaps.
+	if not opened:
+		return global_transform * AABB(Vector3(-1.365,0,-.05),Vector3(1.42,2.35,.1))
 	return global_transform * AABB(Vector3(-size.x,0,-size.z*.5),size)
 
 func _unhandled_key_input(event: InputEvent) -> void:
